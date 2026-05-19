@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -20,6 +21,9 @@ use Illuminate\Support\Carbon;
  * @property int $user_id
  * @property int $species_id
  * @property int|null $mutation_id
+ * @property string|null $father_id
+ * @property string|null $mother_id
+ * @property string|null $clutch_id
  * @property string|null $identifier
  * @property BirdSex $sex
  * @property BirdStatus $status
@@ -31,6 +35,9 @@ use Illuminate\Support\Carbon;
  * @property-read User $owner
  * @property-read Species $species
  * @property-read Mutation|null $mutation
+ * @property-read Bird|null $father
+ * @property-read Bird|null $mother
+ * @property-read Clutch|null $clutch
  */
 class Bird extends Model
 {
@@ -44,6 +51,9 @@ class Bird extends Model
         'user_id',
         'species_id',
         'mutation_id',
+        'father_id',
+        'mother_id',
+        'clutch_id',
         'identifier',
         'sex',
         'status',
@@ -85,6 +95,46 @@ class Bird extends Model
     public function mutation(): BelongsTo
     {
         return $this->belongsTo(Mutation::class);
+    }
+
+    /**
+     * @return BelongsTo<Bird, $this>
+     */
+    public function father(): BelongsTo
+    {
+        return $this->belongsTo(Bird::class, 'father_id');
+    }
+
+    /**
+     * @return BelongsTo<Bird, $this>
+     */
+    public function mother(): BelongsTo
+    {
+        return $this->belongsTo(Bird::class, 'mother_id');
+    }
+
+    /**
+     * @return BelongsTo<Clutch, $this>
+     */
+    public function clutch(): BelongsTo
+    {
+        return $this->belongsTo(Clutch::class);
+    }
+
+    /**
+     * @return HasMany<Bird, $this>
+     */
+    public function childrenAsFather(): HasMany
+    {
+        return $this->hasMany(Bird::class, 'father_id');
+    }
+
+    /**
+     * @return HasMany<Bird, $this>
+     */
+    public function childrenAsMother(): HasMany
+    {
+        return $this->hasMany(Bird::class, 'mother_id');
     }
 
     /**

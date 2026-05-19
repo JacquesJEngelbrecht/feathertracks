@@ -6,7 +6,9 @@ use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Auth\EmailVerificationController;
 use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
 use App\Http\Controllers\Api\V1\BirdController;
+use App\Http\Controllers\Api\V1\ClutchController;
 use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\PairController;
 use App\Http\Controllers\Api\V1\SpeciesController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,7 +43,10 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('me', MeController::class);
 
+        Route::get('birds/{bird}/pedigree', [BirdController::class, 'pedigree']);
         Route::apiResource('birds', BirdController::class);
+        Route::apiResource('pairs', PairController::class);
+        Route::apiResource('pairs.clutches', ClutchController::class)->shallow();
     });
 
     // Public reference data.

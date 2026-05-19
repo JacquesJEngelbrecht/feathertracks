@@ -48,6 +48,36 @@ class BirdResource extends Resource
                     ->searchable()
                     ->preload()
                     ->nullable(),
+                Forms\Components\Select::make('father_id')
+                    ->label('Father')
+                    ->relationship(
+                        'father',
+                        'identifier',
+                        fn (Builder $query, Forms\Get $get) => $query
+                            ->where('sex', BirdSex::Male->value)
+                            ->when($get('user_id'), fn ($q, $uid) => $q->where('user_id', $uid)),
+                    )
+                    ->searchable()
+                    ->preload()
+                    ->nullable(),
+                Forms\Components\Select::make('mother_id')
+                    ->label('Mother')
+                    ->relationship(
+                        'mother',
+                        'identifier',
+                        fn (Builder $query, Forms\Get $get) => $query
+                            ->where('sex', BirdSex::Female->value)
+                            ->when($get('user_id'), fn ($q, $uid) => $q->where('user_id', $uid)),
+                    )
+                    ->searchable()
+                    ->preload()
+                    ->nullable(),
+                Forms\Components\Select::make('clutch_id')
+                    ->label('Hatched from clutch')
+                    ->relationship('clutch', 'laid_on')
+                    ->searchable()
+                    ->preload()
+                    ->nullable(),
                 Forms\Components\TextInput::make('identifier')
                     ->maxLength(255),
                 Forms\Components\Select::make('sex')
@@ -71,6 +101,8 @@ class BirdResource extends Resource
                 Tables\Columns\TextColumn::make('owner.email')->label('Owner')->searchable()->sortable(),
                 Tables\Columns\TextColumn::make('species.common_name')->label('Species')->sortable(),
                 Tables\Columns\TextColumn::make('mutation.name')->label('Mutation')->toggleable(),
+                Tables\Columns\TextColumn::make('father.identifier')->label('Father')->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('mother.identifier')->label('Mother')->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('sex')
                     ->badge()
                     ->formatStateUsing(fn (BirdSex $state): string => $state->label()),

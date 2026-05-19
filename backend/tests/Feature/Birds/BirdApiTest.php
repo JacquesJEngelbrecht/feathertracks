@@ -143,3 +143,33 @@ it('allows linking a mutation that belongs to a species', function (): void {
         'status' => BirdStatus::Alive->value,
     ])->assertCreated()->assertJsonPath('data.mutation_id', $mutation->id);
 });
+
+it('rejects a mutation that belongs to a different species', function (): void {
+    $user = User::factory()->create();
+    $budgie = Species::factory()->create();
+    $tiel = Species::factory()->create();
+    $tielMutation = Mutation::factory()->for($tiel)->create();
+
+    Sanctum::actingAs($user);
+
+    $this->postJson('/api/v1/birds', [
+        'species_id' => $budgie->id,
+        'mutation_id' => $tielMutation->id,
+        'sex' => BirdSex::Male->value,
+        'status' => BirdStatus::Alive->value,
+    ])->assertUnprocessable()->assertJsonValidationErrors(['mutation_id']);
+});
+
+it('rejects updating a bird with a mutation from another species', function (): void {
+    $user = User::factory()->create();
+    $budgie = Species::factory()->create();
+    $tiel = Species::factory()->create();
+    $tielMutation = Mutation::factory()->for($tiel)->create();
+    $bird = Bird::factory()->for($user, 'owner')->create(['species_id' => $budgie->id]);
+
+    Sanctum::actingAs($user);
+
+    $this->patchJson("/api/v1/birds/{$bird->id}", [
+        'mutation_id' => $tielMutation->id,
+    ])->assertUnprocessable()->assertJsonValidationErrors(['mutation_id']);
+});

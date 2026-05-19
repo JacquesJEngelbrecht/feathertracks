@@ -80,4 +80,46 @@ class BirdController extends Controller implements HasMiddleware
 
         return response()->json(status: 204);
     }
+
+    public function pedigree(Request $request, Bird $bird): JsonResponse
+    {
+        Gate::authorize('view', $bird);
+
+        $generations = (int) $request->query('generations', '4');
+        $generations = max(1, min(5, $generations));
+
+        return response()->json([
+            'data' => $this->buildPedigreeNode($bird, $generations),
+            'meta' => ['generations' => $generations],
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function buildPedigreeNode(Bird $bird, int $depth): array
+    {
+        $node = [
+            'id' => $bird->id,
+            'identifier' => $bird->identifier,
+            'sex' => $bird->sex->value,
+            'species_id' => $bird->species_id,
+            'mutation_id' => $bird->mutation_id,
+            'father' => null,
+            'mother' => null,
+        ];
+
+        if ($depth <= 0) {
+            return $node;
+        }
+
+        if ($bird->father_id !== null && ($father = Bird::query()->find($bird->father_id)) !== null) {
+            $node['father'] = $this->buildPedigreeNode($father, $depth - 1);
+        }
+        if ($bird->mother_id !== null && ($mother = Bird::query()->find($bird->mother_id)) !== null) {
+            $node['mother'] = $this->buildPedigreeNode($mother, $depth - 1);
+        }
+
+        return $node;
+    }
 }

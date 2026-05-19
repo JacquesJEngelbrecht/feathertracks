@@ -20,7 +20,14 @@ use Tests\TestCase;
 pest()->extend(TestCase::class)
     ->in('Feature');
 
-uses(RefreshDatabase::class)->in('Feature/Auth', 'Feature/Admin', 'Feature/Reference', 'Feature/Birds');
+uses(RefreshDatabase::class)->in(
+    'Feature/Auth',
+    'Feature/Admin',
+    'Feature/Reference',
+    'Feature/Birds',
+    'Feature/Pairs',
+    'Feature/Clutches',
+);
 
 /*
 |--------------------------------------------------------------------------
