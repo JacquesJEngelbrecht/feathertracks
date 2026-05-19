@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\ActivityEvent;
+use App\Enums\ClutchStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Clutches\StoreClutchRequest;
 use App\Http\Requests\Clutches\UpdateClutchRequest;
 use App\Http\Resources\ClutchResource;
+use App\Models\Activity;
 use App\Models\Clutch;
 use App\Models\Pair;
 use Illuminate\Http\JsonResponse;
@@ -48,6 +51,12 @@ class ClutchController extends Controller implements HasMiddleware
         /** @var Clutch $clutch */
         $clutch = $pair->clutches()->create($data);
 
+        Activity::log($pair->owner, $clutch, ActivityEvent::ClutchRecorded, [
+            'pair_id' => $clutch->pair_id,
+            'laid_on' => $clutch->laid_on->toDateString(),
+            'egg_count' => $clutch->egg_count,
+        ]);
+
         return new ClutchResource($clutch);
     }
 
@@ -62,9 +71,19 @@ class ClutchController extends Controller implements HasMiddleware
     {
         Gate::authorize('update', $clutch);
 
+        $previousStatus = $clutch->status;
         $clutch->update($request->validated());
+        $clutch->refresh();
 
-        return new ClutchResource($clutch->refresh());
+        if ($previousStatus !== ClutchStatus::Hatched && $clutch->status === ClutchStatus::Hatched) {
+            Activity::log($clutch->pair->owner, $clutch, ActivityEvent::ClutchHatched, [
+                'pair_id' => $clutch->pair_id,
+                'hatched_count' => $clutch->hatched_count,
+                'egg_count' => $clutch->egg_count,
+            ]);
+        }
+
+        return new ClutchResource($clutch);
     }
 
     public function destroy(Request $request, Clutch $clutch): JsonResponse

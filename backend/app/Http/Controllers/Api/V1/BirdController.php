@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\ActivityEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Birds\StoreBirdRequest;
 use App\Http\Requests\Birds\UpdateBirdRequest;
 use App\Http\Resources\BirdResource;
+use App\Models\Activity;
 use App\Models\Bird;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -52,6 +54,11 @@ class BirdController extends Controller implements HasMiddleware
         $data['user_id'] = $user->id;
 
         $bird = Bird::query()->create($data);
+
+        Activity::log($user, $bird, ActivityEvent::BirdCreated, [
+            'identifier' => $bird->identifier,
+            'species_id' => $bird->species_id,
+        ]);
 
         return new BirdResource($bird);
     }

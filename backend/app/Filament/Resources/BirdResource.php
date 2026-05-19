@@ -7,6 +7,7 @@ namespace App\Filament\Resources;
 use App\Enums\BirdSex;
 use App\Enums\BirdStatus;
 use App\Filament\Resources\BirdResource\Pages;
+use App\Filament\Resources\BirdResource\RelationManagers\HealthEventsRelationManager;
 use App\Models\Bird;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -152,7 +153,9 @@ class BirdResource extends Resource
      */
     public static function getRelations(): array
     {
-        return [];
+        return [
+            HealthEventsRelationManager::class,
+        ];
     }
 
     /**

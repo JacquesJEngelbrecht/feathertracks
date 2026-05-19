@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\ClutchStatus;
+use App\Models\Concerns\HasMedia;
 use Database\Factories\ClutchFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -30,7 +31,7 @@ use Illuminate\Support\Carbon;
 class Clutch extends Model
 {
     /** @use HasFactory<ClutchFactory> */
-    use HasFactory, HasUuids, SoftDeletes;
+    use HasFactory, HasMedia, HasUuids, SoftDeletes;
 
     protected $table = 'clutches';
 

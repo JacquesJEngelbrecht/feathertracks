@@ -6,8 +6,10 @@ namespace App\Models;
 
 use App\Enums\BirdSex;
 use App\Enums\BirdStatus;
+use App\Models\Concerns\HasMedia;
 use Database\Factories\BirdFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -38,11 +40,12 @@ use Illuminate\Support\Carbon;
  * @property-read Bird|null $father
  * @property-read Bird|null $mother
  * @property-read Clutch|null $clutch
+ * @property-read Collection<int, HealthEvent> $healthEvents
  */
 class Bird extends Model
 {
     /** @use HasFactory<BirdFactory> */
-    use HasFactory, HasUuids, SoftDeletes;
+    use HasFactory, HasMedia, HasUuids, SoftDeletes;
 
     /**
      * @var list<string>
@@ -135,6 +138,14 @@ class Bird extends Model
     public function childrenAsMother(): HasMany
     {
         return $this->hasMany(Bird::class, 'mother_id');
+    }
+
+    /**
+     * @return HasMany<HealthEvent, $this>
+     */
+    public function healthEvents(): HasMany
+    {
+        return $this->hasMany(HealthEvent::class);
     }
 
     /**

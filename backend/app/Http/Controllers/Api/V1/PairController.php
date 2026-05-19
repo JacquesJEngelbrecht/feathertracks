@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\ActivityEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pairs\StorePairRequest;
 use App\Http\Requests\Pairs\UpdatePairRequest;
 use App\Http\Resources\PairResource;
+use App\Models\Activity;
 use App\Models\Pair;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -52,6 +54,12 @@ class PairController extends Controller implements HasMiddleware
         $data['user_id'] = $user->id;
 
         $pair = Pair::query()->create($data);
+
+        Activity::log($user, $pair, ActivityEvent::PairCreated, [
+            'name' => $pair->name,
+            'male_bird_id' => $pair->male_bird_id,
+            'female_bird_id' => $pair->female_bird_id,
+        ]);
 
         return new PairResource($pair);
     }

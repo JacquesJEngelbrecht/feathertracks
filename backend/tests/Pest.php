@@ -27,6 +27,12 @@ uses(RefreshDatabase::class)->in(
     'Feature/Birds',
     'Feature/Pairs',
     'Feature/Clutches',
+    'Feature/HealthEvents',
+    'Feature/Transfers',
+    'Feature/Dashboard',
+    'Feature/Activity',
+    'Feature/Notifications',
+    'Feature/Media',
 );
 
 /*
