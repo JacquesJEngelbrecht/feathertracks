@@ -5,7 +5,9 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Auth\EmailVerificationController;
 use App\Http\Controllers\Api\V1\Auth\PasswordResetController;
+use App\Http\Controllers\Api\V1\BirdController;
 use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\SpeciesController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -38,5 +40,12 @@ Route::prefix('v1')->group(function (): void {
 
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('me', MeController::class);
+
+        Route::apiResource('birds', BirdController::class);
     });
+
+    // Public reference data.
+    Route::get('species', [SpeciesController::class, 'index']);
+    Route::get('species/{species:slug}', [SpeciesController::class, 'show']);
+    Route::get('species/{species:slug}/mutations', [SpeciesController::class, 'mutations']);
 });
