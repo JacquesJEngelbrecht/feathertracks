@@ -1,30 +1,88 @@
+# ---------------------------------------------------------------------------
+# OS / Editor
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ---------------------------------------------------------------------------
+# Secrets / local config
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+auth.json
+*.pem
+*.key
+!storage/oauth-*.key.example
+
+# ---------------------------------------------------------------------------
+# PHP / Laravel (applies inside backend/)
+# ---------------------------------------------------------------------------
 /vendor/
+backend/vendor/
+backend/node_modules/
+backend/public/build/
+backend/public/hot
+backend/public/storage
+backend/storage/*.key
+backend/storage/pail
+backend/storage/framework/cache/
+backend/storage/framework/sessions/
+backend/storage/framework/views/
+backend/storage/logs/*.log
+backend/bootstrap/cache/*.php
+!backend/bootstrap/cache/.gitignore
+backend/.phpunit.result.cache
+backend/.phpunit.cache/
+backend/.phpactor.json
+backend/Homestead.yaml
+backend/Homestead.json
+backend/.vagrant/
+
+# ---------------------------------------------------------------------------
+# Node
+# ---------------------------------------------------------------------------
 node_modules/
 npm-debug.log
 yarn-error.log
+pnpm-debug.log
 
-# Laravel 4 specific
-bootstrap/compiled.php
-app/storage/
+# ---------------------------------------------------------------------------
+# Flutter / Dart (applies inside mobile/)
+# ---------------------------------------------------------------------------
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+mobile/.pub-cache/
+mobile/.pub/
+mobile/build/
+mobile/.fvm/
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+mobile/ios/Flutter/Flutter.framework
+mobile/ios/Flutter/Flutter.podspec
+mobile/ios/Flutter/Generated.xcconfig
+mobile/ios/Flutter/ephemeral/
+mobile/ios/Flutter/flutter_export_environment.sh
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/app/release/
+mobile/android/key.properties
+mobile/*.jks
+mobile/*.keystore
+mobile/coverage/
 
-# Laravel 5 & Lumen specific
-public/storage
-public/hot
-
-# Laravel 5 & Lumen specific with changed public path
-public_html/storage
-public_html/hot
-
-storage/*.key
-.env
-Homestead.yaml
-Homestead.json
-/.vagrant
-.phpunit.result.cache
-
-/public/build
-/storage/pail
-.env.backup
-.env.production
-.phpactor.json
-auth.json
+# ---------------------------------------------------------------------------
+# Infra / Terraform / Docker
+# ---------------------------------------------------------------------------
+infra/**/.terraform/
+infra/**/*.tfstate
+infra/**/*.tfstate.*
+infra/**/*.tfvars
+!infra/**/*.tfvars.example
+*.log
